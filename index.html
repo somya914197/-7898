@@ -1,0 +1,102 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ห้องทดลอง • การเรียงสับเปลี่ยนเชิงเส้น ม.4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,Tahoma,sans-serif;color:#202f39;background:#f6f4ed}main{max-width:1080px;margin:auto;padding:24px}header{border-bottom:2px solid #223d42;padding-bottom:16px;font-weight:750;letter-spacing:.03em}header span{float:right;color:#42625f}h1{font-size:clamp(34px,6vw,62px);line-height:1.2;margin:28px 0 4px}h2{margin:0 0 12px;font-size:23px}p{margin:8px 0 16px}nav,.controls,.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}nav{margin:18px 0}button,input{font:inherit}button{cursor:pointer;border:1px solid #98a9a5;background:white;color:#233e42;padding:8px 15px;border-radius:9px;min-height:44px;font-weight:650}button:disabled{opacity:.48;cursor:default}.primary,nav [aria-pressed=true]{background:#185957;color:white;border-color:#185957}.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:16px}.panel{border:1px solid #cbd4cc;border-radius:16px;padding:22px;background:#fffefa;margin-bottom:16px}.stage{background:#183f41;color:white;border-radius:15px;padding:22px;margin:18px 0;background-image:radial-gradient(#ffffff18 1px,transparent 1px);background-size:14px 14px}.slot{background:#ffffff13;border:1px dashed #b5cfbd;color:white;min-width:54px;min-height:70px}.slot small{display:block;font-size:11px}.person{border:0;color:#1d3637;font-size:22px;min-width:48px}.notice{min-height:1.7em;color:#24605c;font-weight:600}input[type=range]{width:100%;accent-color:#19736a;min-height:35px}label{display:block;font-weight:650}output{float:right;font-weight:bold;background:#dfefe6;padding:0 9px;border-radius:6px}.formula{background:#edf4ec;border-radius:10px;padding:12px;margin-top:12px}.photo{display:inline-block;margin:3px;padding:4px 9px;background:#e6efe8;border-radius:5px}.match{outline:3px solid #ce801b}summary{cursor:pointer;font-weight:650}input[type=number]{max-width:165px;width:100%;padding:9px;border:1px solid #809a94;border-radius:7px}.quiz{max-width:760px}.meter{font-size:14px;color:#466764}.hint{color:#4b625f;font-size:15px}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #df952d;outline-offset:2px}@media(max-width:720px){main{padding:14px}.grid{grid-template-columns:1fr}.panel,.stage{padding:16px}.settings{grid-row:1}.slot{min-width:46px;padding:5px}.rangegroup{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+select,#start input{font:inherit;padding:8px;border-radius:7px;border:1px solid #809a94}#start label{margin:12px 0}#start input{display:block;width:min(100%,340px)}pre{overflow:auto;background:#eef4ef;padding:14px;font-size:14px}.quiz h2{line-height:1.5}#scene{max-width:100%}</style>
+<main><header>PhysMath Studio <span>คณิตศาสตร์ · ม.4</span></header><h1>การเรียงสับเปลี่ยนเชิงเส้น</h1><p>สำรวจว่าเมื่อเปลี่ยนจำนวนสิ่งของหรือจำนวนตำแหน่ง จำนวนวิธีจัดเรียงจะเปลี่ยนอย่างไร</p>
+<nav><button id="tabLab" aria-pressed="true">ห้องทดลอง</button><button id="tabQuiz" aria-pressed="false">แบบฝึกหัด</button></nav>
+<section id="lab"><div class="grid"><div class="panel"><h2>ลองจัดเรียง</h2><label>เลือกสถานการณ์ <select id="scene"><option>จัดคนถ่ายภาพ</option><option>จัดหนังสือบนชั้น</option><option>จัดอันดับนักวิ่ง</option><option>จัดรายการเพลง</option></select></label><p>แตะบัตรตามลำดับจากซ้ายไปขวา แตะบัตรในแถวเพื่อนำออก</p><div class="row" id="people"></div><div class="stage"><div class="row" id="slots"></div></div><div class="controls"><button class="primary" id="snap">บันทึกลำดับนี้</button><button id="clearRow">จัดแถวใหม่</button></div><div class="notice" id="msg" role="status"></div></div>
+<aside class="panel settings"><h2>ปรับตัวแปร</h2><div class="rangegroup"><div><label for="n">จำนวนที่มี (n) <output id="nv"></output></label><input id="n" type="range" min="2" max="8" value="3"></div><div><label for="r">จำนวนตำแหน่ง (r) <output id="rv"></output></label><input id="r" type="range" min="1" max="3" value="3"></div></div><details id="rule" open><summary>ดูวิธีคำนวณ</summary><div class="formula" id="math"></div></details></aside></div>
+<div class="panel"><h2>ลำดับที่ค้นพบ <small class="meter" id="count"></small></h2><div id="album"></div></div></section>
+<section id="quiz" hidden class="panel quiz"><form id="start"><h2>ภารกิจจัดเรียง 6 ข้อ</h2><p>ข้อละ 1 คะแนน นับคำตอบครั้งแรก ขอคำใบ้ได้ระหว่างทำ</p><label>ชื่อ–นามสกุล <input id="student" maxlength="90" required></label><label>ชั้น/ห้อง <input id="room" maxlength="20" required placeholder="เช่น ม.4/1"></label><label>เลขที่ <input id="num" type="number" min="1" max="999" required></label><button class="primary">เริ่มภารกิจ</button></form><div id="work" hidden><div class="meter" id="progress"></div><h2 id="question"></h2><form id="form"><label for="answer">คำตอบ (วิธี)</label><div class="row"><input id="answer" type="number" min="0" step="1" required inputmode="numeric"><button id="check" class="primary">ตรวจคำตอบ</button></div></form><p id="feedback" role="status"></p><div class="row"><button id="hint">ขอคำใบ้</button><button id="next" hidden>ข้อถัดไป</button></div><p id="hintText" class="hint"></p><div id="result" hidden><button id="submitScore" class="primary">ส่งผลคะแนนให้ครู</button> <button id="saveScore">ดาวน์โหลดผลคะแนน</button><p id="status" role="status"></p></div></div></section><details class="panel" id="setup"><summary>สำหรับครู · เปิดระบบรับคะแนน</summary><ol><li>สร้าง Google Sheets สำหรับห้องเรียน แล้วเปิด ส่วนขยาย → Apps Script</li><li>คัดลอกโค้ดด้านล่างลงใน Code.gs และแทนที่ SHEET_ID ด้วยรหัสระหว่าง /d/ และ /edit ใน URL ของชีต</li><li>เพิ่มไฟล์ HTML ชื่อ Index แล้ววางซอร์สของไฟล์บทเรียนทั้งไฟล์ลงไป</li><li>เลือก Deploy → New deployment → Web app ให้ดำเนินการในนามครู และเลือกสิทธิ์ผู้เข้าถึงให้ครอบคลุมนักเรียน อนุญาตสิทธิ์ แล้วส่งลิงก์ /exec ให้นักเรียน</li></ol><details><summary>โค้ดสำหรับ Code.gs</summary><pre id="code"></pre></details></details></main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const names=[...'กขคงจฉชซ'],colors=['#ffcd96','#b9ddc6','#b7d9f0','#e7c7e8','#eed79f','#a3e2dd','#d9d5fc','#f3bfc0'];
+let row=[],albums=new Map(),index=0,score=0,attempted=false;
+const perm=(n,r)=>Array.from({length:r},(_,i)=>n-i).reduce((a,b)=>a*b,1);
+function config(){return [+el('n').value,+el('r').value]}
+function photos(){let key=el('scene').selectedIndex+'/'+config().join('/');if(!albums.has(key))albums.set(key,new Set());return albums.get(key)}
+function btn(label,cls,click){let b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=click;return b}
+function draw(){
+ const [n,r]=config();el('nv').value=n;el('rv').value=r;
+ el('people').replaceChildren();el('slots').replaceChildren();
+ names.slice(0,n).forEach((x,i)=>{let b=btn(['คน ','เล่ม ','นักวิ่ง ','เพลง '][el('scene').selectedIndex]+x,'person',()=>{row.push(x);el('msg').textContent='';draw()});b.style.background=colors[i];b.disabled=row.includes(x)||row.length===r;el('people').append(b)});
+ for(let i=0;i<r;i++){let b=btn(row[i]||'–','slot',()=>{row.splice(i,1);el('msg').textContent='';draw()});b.disabled=i>=row.length;b.innerHTML+='<small>ช่อง '+(i+1)+'</small>';el('slots').append(b)}
+ el('snap').disabled=row.length!==r;el('clearRow').disabled=!row.length;
+ let factors=Array.from({length:r},(_,i)=>n-i);
+ el('math').innerHTML='ช่องแรกเลือกได้ '+n+' แบบ เมื่อเลือกไปหนึ่งบัตร ช่องถัดไปจะเหลือตัวเลือกน้อยลงหนึ่งแบบ<br><b>'+factors.join(' × ')+' = '+perm(n,r).toLocaleString()+' วิธี</b><br>P(n,r) = n! / (n − r)!'+(n===r?' = n! เมื่อใช้ครบทุกบัตร':'');
+ el('count').textContent=photos().size+' / '+perm(n,r).toLocaleString()+' วิธี';let album=el('album');album.replaceChildren();
+ if(!photos().size)album.textContent='ลองบันทึกลำดับแรก แล้วสลับบัตรสองใบเพื่อค้นหาลำดับใหม่';
+ names.slice(0,n).forEach(x=>{let group=[...photos()].filter(k=>k.startsWith(x));if(!group.length)return;let d=document.createElement('div');d.textContent=x+' อยู่ช่องแรก · ';for(let k of group){let s=document.createElement('span');s.className='photo';s.dataset.key=k;s.textContent=[...k].join(' ');d.append(s)}album.append(d)})
+}
+function adjust(){el('r').max=el('n').value;row=[];el('msg').textContent='';draw()}
+el('n').oninput=el('r').oninput=adjust;
+el('clearRow').onclick=()=>{row=[];el('msg').textContent='';draw()};
+el('snap').onclick=()=>{let k=row.join(''),dup=photos().has(k);photos().add(k);draw();el('msg').textContent=dup?'มีแถวนี้แล้ว ดูลำดับที่มีกรอบด้านล่าง':photos().size===perm(...config())?'จัดแถวได้ครบทุกวิธีแล้ว!':'บันทึกแล้ว ลองเปลี่ยนลำดับบัตรดู';if(dup)el('album').querySelector('[data-key="'+k+'"]').classList.add('match')};
+function tab(quiz){el('lab').hidden=quiz;el('quiz').hidden=!quiz;el('tabLab').setAttribute('aria-pressed',!quiz);el('tabQuiz').setAttribute('aria-pressed',quiz)}
+el('tabLab').onclick=()=>tab(false);el('tabQuiz').onclick=()=>tab(true);
+const rand=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
+function missions(){
+ const a=rand(3,7),b=rand(4,8),r=rand(2,b-1),c=rand(4,8),d=rand(4,7),e=rand(4,7),f=rand(4,8);
+ return [
+ ['จัดหนังสือต่างกัน '+a+' เล่มบนชั้นเดียว ใช้ครบทุกเล่ม ได้กี่วิธี?',perm(a,a),'ช่องถัดไปเหลือหนังสือน้อยลงหนึ่งเล่ม',a+'!'],
+ ['นักวิ่ง '+b+' คนเข้าเส้นชัยคนละเวลา ผลอันดับแรก '+r+' อันดับเป็นไปได้กี่วิธี?',perm(b,r),'ผู้ได้อันดับไปแล้วลงอันดับถัดไปไม่ได้','P('+b+', '+r+')'],
+ ['มีเพลงต่างกัน '+c+' เพลง เลือกเพลงเปิดและเพลงปิดอย่างละหนึ่งเพลงโดยไม่ซ้ำ ได้กี่วิธี?',perm(c,2),'เริ่มจากเพลงเปิด แล้วนับเพลงที่เหลือ',c+' × '+(c-1)],
+ ['นักเรียน '+d+' คนยืนเรียงครบทุกคน ถ้าหัวหน้าห้องเป็นหนึ่งในนั้นและต้องยืนหน้าสุด จัดได้กี่วิธี?',perm(d-1,d-1),'ตรึงหัวหน้าไว้ก่อน แล้วเรียงคนที่เหลือ',(d-1)+'!'],
+ ['บัตรต่างกัน '+e+' ใบ มีบัตร ก และ ข รวมอยู่ด้วย เมื่อเรียงครบทุกใบโดยให้ ก และ ข ติดกัน จะได้กี่วิธี?',2*perm(e-1,e-1),'รวม ก ข เป็นหนึ่งกลุ่ม อย่าลืมสลับลำดับภายในกลุ่ม','2 × '+(e-1)+'!'],
+ ['มีตัวอักษรต่างกัน '+f+' ตัว เลือก 3 ตัวมาเรียงเป็นรหัสโดยไม่ซ้ำ ได้กี่รหัส?',perm(f,3),'พิจารณาจำนวนตัวเลือกทีละช่อง',f+' × '+(f-1)+' × '+(f-2)]
+ ].map(q=>({q,k:Math.random()})).sort((x,y)=>x.k-y.k).map(x=>x.q);
+}
+const hosted=typeof google!=='undefined' && !!google.script?.run;
+el('setup').hidden=hosted;
+el('scene').onchange=adjust;
+const key='permutation.m4.attempt.v1';
+let state=null;
+try{state=JSON.parse(localStorage.getItem(key))}catch{}
+function persist(){try{localStorage.setItem(key,JSON.stringify(state));return true}catch{return false}}
+function render(){
+ el('start').hidden=!!state;el('work').hidden=!state;if(!state)return;
+ const done=state.i===state.tasks.length,q=state.tasks[state.i];
+ el('progress').textContent=state.name+' · '+state.room+' · เลขที่ '+state.num;
+ el('question').textContent=done?'สรุปภารกิจ · '+state.points+' / '+state.tasks.length+' คะแนน':'ข้อ '+(state.i+1)+' · '+q[0];
+ el('form').hidden=el('hint').hidden=done;el('next').hidden=!done&&!state.answered;
+ el('next').textContent=done?'เริ่มชุดใหม่':state.i===state.tasks.length-1?'ดูผลคะแนน':'ข้อถัดไป';
+ el('feedback').textContent=!done&&state.answered?(state.last===q[1]?'ถูกต้อง':'คำตอบของคุณ '+state.last+' · เฉลย')+' · '+q[3]+' = '+q[1]+' วิธี':'';
+ el('answer').value='';el('hintText').textContent='';el('answer').disabled=el('check').disabled=state.answered;
+ el('result').hidden=!done;el('submitScore').disabled=!hosted||!!state.sent;
+ el('status').textContent=state.sent?'ส่งคะแนนแล้ว · รหัส '+state.id:hosted?'พร้อมส่งผลคะแนน':'เปิดผ่านลิงก์เว็บแอปของครูเพื่อส่งคะแนน หรือดาวน์โหลดผลจากเครื่องนี้';
+}
+el('start').onsubmit=ev=>{ev.preventDefault();const name=el('student').value.trim(),room=el('room').value.trim();if(!name||!room){alert('กรุณากรอกชื่อและชั้น/ห้อง');return}
+ state={name,room,num:+el('num').value,id:Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,'0')).join(''),tasks:missions(),i:0,points:0,answered:false};persist();render()};
+el('form').onsubmit=ev=>{ev.preventDefault();if(state.answered)return;state.last=el('answer').valueAsNumber;state.answered=true;if(state.last===state.tasks[state.i][1])state.points++;persist();render()};
+el('hint').onclick=()=>el('hintText').textContent=state.tasks[state.i][2];
+el('next').onclick=()=>{if(state.i===state.tasks.length){if(!state.sent&&!confirm('เริ่มชุดใหม่และแทนที่ผลเดิมในเครื่องนี้หรือไม่?'))return;state=null}else{state.i++;state.answered=false}persist();render()};
+function report(){return {id:state.id,name:state.name,room:state.room,num:state.num,points:state.points,total:state.tasks.length}}
+el('submitScore').onclick=()=>{el('submitScore').disabled=el('next').disabled=true;el('status').textContent='กำลังส่ง…';
+ google.script.run.withSuccessHandler(id=>{state.sent=id===state.id;persist();el('next').disabled=false;render()}).withFailureHandler(()=>{el('next').disabled=el('submitScore').disabled=false;el('status').textContent='ส่งไม่สำเร็จ ตรวจการเชื่อมต่อแล้วกดส่งอีกครั้ง'}).recordScore(report())};
+el('saveScore').onclick=()=>{const r=report(),a=document.createElement('a'),url=URL.createObjectURL(new Blob(['การเรียงสับเปลี่ยนเชิงเส้น ม.4\n'+r.name+' · '+r.room+' เลขที่ '+r.num+'\nคะแนน '+r.points+' / '+r.total+'\nรหัส '+r.id],{type:'text/plain;charset=utf-8'}));a.href=url;a.download='Permutation-'+r.id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+el('code').textContent=`function doGet() {
+  return HtmlService.createHtmlOutputFromFile('Index').setTitle('การเรียงสับเปลี่ยนเชิงเส้น ม.4');
+}
+function recordScore(r) {
+  if (!r || !/^[0-9a-f]{32}$/.test(r.id) || typeof r.name !== 'string' ||
+      !r.name.trim() || r.name.length > 90 || typeof r.room !== 'string' ||
+      !r.room.trim() || r.room.length > 20 || !Number.isInteger(r.num) ||
+      r.num < 1 || r.num > 999 || r.total !== 6 || !Number.isInteger(r.points) ||
+      r.points < 0 || r.points > 6) throw Error('ข้อมูลไม่ครบ');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const book = SpreadsheetApp.openById('SHEET_ID');
+    const sheet = book.getSheetByName('Permutation_M4') || book.insertSheet('Permutation_M4');
+    if (!sheet.getLastRow()) sheet.appendRow(['รหัส','เวลาส่ง','ชื่อ–นามสกุล','ชั้น/ห้อง','เลขที่','คะแนน','คะแนนเต็ม']);
+    const rows = sheet.getLastRow()-1;
+    if (!rows || !sheet.getRange(2,1,rows,1).createTextFinder(r.id).matchEntireCell(true).findNext()) {
+      sheet.appendRow(["'"+r.id,new Date(),"'"+r.name,"'"+r.room,r.num,r.points,r.total]);
+      SpreadsheetApp.flush();
+    }
+    return r.id;
+  } finally { lock.releaseLock(); }
+}`;
+draw();render();
+</script></html>
